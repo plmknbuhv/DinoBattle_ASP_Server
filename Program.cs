@@ -12,9 +12,9 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, context, ct) =>
     {
-        document.Info.Title = "Bounce Ball Server";
+        document.Info.Title = "DinoBattle Server";
         document.Info.Version = "0.0.1";
-        document.Info.Description = "공부용 서버 REST API";
+        document.Info.Description = "DinoBattle REST API";
         return Task.CompletedTask;
     });
 });
@@ -37,13 +37,13 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "BounceBallServer");
+        options.SwaggerEndpoint("/openapi/v1.json", "DinoBattleServer");
     });
 }
 
 app.UseHttpsRedirection();
 
-app.MapGet("/", () => "BounceBallServer is running.");
+app.MapGet("/", () => "DinoBattleServer is running.");
 
 app.MapControllers();
 

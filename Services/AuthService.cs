@@ -1,6 +1,8 @@
 ﻿using GameServer.Data;
 using GameServer.DTO;
+using GameServer.DTO.Auth;
 using GameServer.Entities;
+using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,39 +12,45 @@ public class AuthService
 {
     private readonly AppDbContext _db;                       // DB 데이터를 조회하고 저장하는 DB 컨텍스트 객체
     private readonly IPasswordHasher<User> _passwordHasher;  // 해시 비밀번호 만들고 검증하는 객체
+    private readonly string _googleClientId;
 
-    public AuthService(AppDbContext db, IPasswordHasher<User> passwordHasher)
+    public AuthService(
+        AppDbContext db, 
+        IPasswordHasher<User> passwordHasher, 
+        IConfiguration configuration)
     {
         _db = db;
         _passwordHasher = passwordHasher;
+
+        _googleClientId = configuration["Google:ClientId"]
+        ?? throw new InvalidOperationException("Google Client ID가 설정되지 않았습니다.");
     }
 
     /// <summary>
-    /// 회원가입 요청 함수
+    /// 구글 로그인 요청 함수
     /// </summary>
-    public async Task<UserResponse?> RegisterAsync(RegisterRequest request)
+    public async Task<GoogleJsonWebSignature.Payload?> GoogleLoginAsync(
+    GoogleLoginRequest request)
     {
-        // 1) 아이디 중복검사
-        bool exists = await _db.Users.AnyAsync(u => u.Username == request.Username);
-        if (exists)
-            return null;
-
-        // 2) User 엔티티 생성
-        User user = new User
+        try
         {
-            Username = request.Username,
-            Nickname = request.Nickname,
-            //점수와 계정생성시간은 엔티티 기본값으로 사용.
-        };
+            // Google ID Token 검증 조건 설정
+            var settings = new GoogleJsonWebSignature.ValidationSettings
+            {
+                Audience = new[] { _googleClientId }
+            };
 
-        // 3) 비밀번호 해싱
-        user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+            // Google ID Token 검증
+            var payload = await GoogleJsonWebSignature.ValidateAsync(
+                request.IdToken, settings);
 
-        // 4) 실질적 DB에 저장
-        _db.Users.Add(user);           //Entity를 넣으면 EfCore가 자동으로 SQL을 만들어서 Insert해줌.
-        await _db.SaveChangesAsync();  //Insert SQL 실행
-
-        // 5) UserResponse로 변환 후 반환
-        return UserResponse.FromEntity(user);
+            // 검증에 성공한 사용자 정보 반환
+            return payload;
+        }
+        catch (InvalidJwtException)
+        {
+            // 유효하지 않은 토큰이라면 null 반환
+            return null;
+        }
     }
 }
