@@ -3,7 +3,9 @@ using GameServer.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameServer.Controllers;
-
+/// <summary>
+/// 임시 테스트 인증 컨트롤러
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class AuthController : Controller
