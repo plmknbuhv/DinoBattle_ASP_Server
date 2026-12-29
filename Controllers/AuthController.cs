@@ -27,12 +27,11 @@ public class AuthController : Controller
 
         if (result is null)
         {
-            // HTTP 401 응답을 반환하고, 오류 메시지를 본문에 JSON으로 담는다.
+            // HTTP 401 응답을 반환하고, 오류 메시지를 본문에 JSON으로 담는다
             return Unauthorized(new { message = "구글 인증에 실패했습니다." });
         }
 
-        // HTTP 200 응답으로 생성된 사용자 정보를 반환하고,
-        // Location 헤더에 새 사용자 리소스의 주소를 담는다.
+        // HTTP 200 응답으로 생성된 사용자 정보를 반환
         return Ok(UserResponse.FromEntity(result));
     }
 }
