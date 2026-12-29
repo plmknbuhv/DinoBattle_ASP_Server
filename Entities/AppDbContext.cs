@@ -22,8 +22,15 @@ public class AppDbContext : DbContext
         // Entity<User>() => 엔티티의 매핑 규칙을 설정할 데이터를 User로 정함
         // HasIndex(u => u.Username) => Username에 검색을 효율적으로 수행하도록 돕는 인덱스를 설정
         // IsUnique() => Username 인덱스를 고유 인덱스로 설정해서, DB에 적용되면 같은 Username의 중복 저장을 막음
+
+        // GoogleId의 대소문자를 구분하도록 설정
         modelBuilder.Entity<User>()
-            .HasIndex(u => u.Username)
+            .Property(u => u.GoogleId)
+            .UseCollation("utf8mb4_bin");
+
+        // 동일한 Google 계정의 중복 가입 방지
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.GoogleId)
             .IsUnique();
     }
 }

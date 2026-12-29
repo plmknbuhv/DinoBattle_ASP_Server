@@ -27,7 +27,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 46)));
 });
 
-builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();  // 준비한 구성을 바탕으로 웹 애플리케이션 객체를 생성

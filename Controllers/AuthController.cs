@@ -1,5 +1,8 @@
 ﻿using GameServer.DTO;
+using GameServer.DTO.Auth;
+using GameServer.Entities;
 using GameServer.Services;
+using Google.Apis.Auth;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameServer.Controllers;
@@ -17,19 +20,19 @@ public class AuthController : Controller
         _authService = authService;
     }
 
-    [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    [HttpPost("googleLogin")]
+    public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
     {
-        UserResponse? result = await _authService.RegisterAsync(request);
+        User? result = await _authService.GoogleLoginAsync(request);
 
         if (result is null)
         {
-            // HTTP 409 응답을 반환하고, 오류 메시지를 본문에 JSON으로 담는다.
-            return Conflict(new { message = "이미 사용중인 아이디입니다." });
+            // HTTP 401 응답을 반환하고, 오류 메시지를 본문에 JSON으로 담는다.
+            return Unauthorized(new { message = "구글 인증에 실패했습니다." });
         }
 
-        // HTTP 201 응답으로 생성된 사용자 정보를 반환하고,
+        // HTTP 200 응답으로 생성된 사용자 정보를 반환하고,
         // Location 헤더에 새 사용자 리소스의 주소를 담는다.
-        return Created($"/api/users/{result.Id}", result);
+        return Ok(UserResponse.FromEntity(result));
     }
 }

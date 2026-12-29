@@ -5,7 +5,6 @@ namespace GameServer.DTO;
 public class UserResponse
 {
     public int Id { get; set; }
-    public string Username { get; set; } = null!;
     public string Nickname { get; set; } = null!;
     public long Score { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -18,7 +17,6 @@ public class UserResponse
     public static UserResponse FromEntity(User user) => new()
     {
         Id = user.Id,
-        Username = user.Username,
         Nickname = user.Nickname,
         Score = user.Score,
         CreatedAt = user.CreatedAt,
